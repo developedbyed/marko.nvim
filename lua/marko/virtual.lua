@@ -1,19 +1,31 @@
 local M = {}
 
+-- Shared with config.lua so an untouched default can be told apart from a user
+-- override by identity. Gutter mode needs that distinction: the default format
+-- ("● a") is 3 display cells and will not fit in a sign.
+local default_format = require('marko.config').default_virtual_format
+
+-- Positions accepted by virtual_text.position
+local valid_positions = {
+  eol = true,
+  overlay = true,
+  gutter = true,
+}
+
 -- Centralized state management
 local state = {
   ns_id = vim.api.nvim_create_namespace("marko_virtual_marks"),
   buffers = {},  -- bufnr -> { ... }
   timer = nil,
+  warned_truncate = false,  -- gutter mode warns about oversized signs only once
   config = {
     enabled = true,
     icon = "●",
     hl_group = "Comment",
-    position = "eol",  -- "eol" or "overlay"
+    position = "eol",  -- "eol", "overlay", or "gutter"
+    auto_signcolumn = true,  -- gutter mode only: turn on 'signcolumn' where it is "no"
     refresh_interval = 250,  -- milliseconds
-    format = function(mark, icon)
-      return icon .. " " .. mark
-    end
+    format = default_format
   }
 }
 
@@ -22,6 +34,59 @@ function M.setup(opts)
   if opts then
     state.config = vim.tbl_deep_extend("force", state.config, opts)
   end
+
+  -- An unknown position would otherwise be swallowed by the pcall around
+  -- nvim_buf_set_extmark and render nothing at all.
+  if not valid_positions[state.config.position] then
+    vim.notify(
+      string.format(
+        "marko: unknown virtual_text.position %q (expected \"eol\", \"overlay\" or \"gutter\"); falling back to \"eol\"",
+        tostring(state.config.position)
+      ),
+      vim.log.levels.WARN
+    )
+    state.config.position = "eol"
+  end
+
+  -- Let a reconfigure surface the truncation warning again
+  state.warned_truncate = false
+end
+
+-- Build the sign column text for a mark.
+-- Neovim requires sign_text to be exactly 1 or 2 display cells.
+local function get_sign_text(mark)
+  local text
+  if state.config.format == default_format then
+    -- Default: the mark letter alone, which always fits
+    text = mark
+  else
+    text = state.config.format(mark, state.config.icon)
+  end
+
+  if type(text) ~= "string" then
+    text = mark
+  end
+
+  if vim.fn.strdisplaywidth(text) > 2 then
+    if not state.warned_truncate then
+      state.warned_truncate = true
+      vim.notify(
+        "marko: virtual_text.format exceeds 2 display cells in gutter mode; truncated",
+        vim.log.levels.WARN
+      )
+    end
+
+    -- Trim a character at a time. Width, not bytes: "●" is one cell but three bytes.
+    while vim.fn.strchars(text) > 0 and vim.fn.strdisplaywidth(text) > 2 do
+      text = vim.fn.strcharpart(text, 0, vim.fn.strchars(text) - 1)
+    end
+  end
+
+  if text == "" then
+    text = mark
+  end
+
+  return text
 end
 
 -- Get theme-aware highlight group for marks
@@ -49,16 +114,26 @@ local function show_mark_internal(bufnr, mark, line, col)
     return
   end
   
-  -- Create virtual text
-  local virt_text = state.config.format(mark, state.config.icon)
   local mark_hl = get_mark_highlight(mark)
-  
+  local extmark_opts
+
+  if state.config.position == "gutter" then
+    -- Same API as the inline positions, but placed in the sign column
+    extmark_opts = {
+      sign_text = get_sign_text(mark),
+      sign_hl_group = mark_hl,
+      priority = 100
+    }
+  else
+    extmark_opts = {
+      virt_text = {{state.config.format(mark, state.config.icon), mark_hl}},
+      virt_text_pos = state.config.position,
+      priority = 100
+    }
+  end
+
   -- Set extmark (no need to track ID)
-  local success, _ = pcall(vim.api.nvim_buf_set_extmark, bufnr, state.ns_id, line - 1, 0, {
-    virt_text = {{virt_text, mark_hl}},
-    virt_text_pos = state.config.position,
-    priority = 100
-  })
+  local success, _ = pcall(vim.api.nvim_buf_set_extmark, bufnr, state.ns_id, line - 1, 0, extmark_opts)
 end
 
 -- Show virtual text for a mark (public function, triggers full refresh)
@@ -91,7 +166,17 @@ function M.refresh_buffer_marks(bufnr)
   if not state.config.enabled then
     return
   end
-  
+
+  -- Signs are invisible where 'signcolumn' is "no", which reads as the gutter
+  -- option being broken. Only override that value; leave auto/yes/numbered alone.
+  if state.config.position == "gutter" and state.config.auto_signcolumn then
+    for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+      if vim.api.nvim_win_is_valid(win) and vim.wo[win].signcolumn == "no" then
+        vim.wo[win].signcolumn = "yes"
+      end
+    end
+  end
+
   -- Get buffer marks using getmarklist - more reliable
   for _, data in ipairs(vim.fn.getmarklist("%")) do
     local mark = data.mark:sub(2, 3)  -- Remove ' prefix

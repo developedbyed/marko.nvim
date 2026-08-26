@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/ed8e6942-fbd0-44d0-8f35-fcb1c9cdb6fb
 - **Mark type support** for both buffer marks (a-z) and global marks (A-Z)
 - **Line preview** showing the actual content at each mark location
 - **Easy mark deletion** with single key press in popup mode
-- **Virtual text indicators** showing marks directly in your code
+- **Virtual text indicators** showing marks directly in your code, inline or in the gutter
 - **Highly configurable** appearance and keybindings
 - **Responsive design** that adapts to your terminal size
 
@@ -147,7 +147,17 @@ require('marko').setup({
     enabled = true,        -- Enable virtual text marks
     icon = "●",           -- Icon to display
     hl_group = "Comment", -- Highlight group
-    position = "eol",     -- Position: "eol" or "overlay"
+    position = "eol",     -- Position: "eol", "overlay", or "gutter"
+
+    -- Gutter mode only: turn on 'signcolumn' in windows where it is "no",
+    -- so the signs are actually visible. Other values are left untouched.
+    auto_signcolumn = true,
+
+    -- Inline text for "eol"/"overlay". In "gutter" mode this is only used if
+    -- you override it, and its result is capped at 2 display cells.
+    format = function(mark, icon)
+      return icon .. " " .. mark
+    end,
   },
 })
 ```

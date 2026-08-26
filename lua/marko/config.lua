@@ -1,5 +1,13 @@
 local M = {}
 
+-- Default formatter for virtual text marks.
+-- Kept as a named function so virtual.lua can identity-compare against it and
+-- fall back to a gutter-friendly sign (the mark letter alone) when the user has
+-- not supplied their own format.
+local function default_virtual_format(mark, icon)
+  return icon .. " " .. mark
+end
+
 local default_config = {
   width = 90,   -- Wider for new layout with icons
   height = 25,  -- More reasonable default height
@@ -34,10 +42,9 @@ local default_config = {
   virtual_text = {
     enabled = true,        -- Show virtual text marks in buffers
     icon = "●",           -- Icon to show next to mark
-    position = "eol",     -- "eol" (end of line) or "overlay"
-    format = function(mark, icon)
-      return icon .. " " .. mark
-    end
+    position = "eol",     -- "eol" (end of line), "overlay", or "gutter" (sign column)
+    auto_signcolumn = true, -- In gutter mode, turn on 'signcolumn' where it is "no"
+    format = default_virtual_format
   },
   
   -- Column widths for better alignment
@@ -136,6 +143,9 @@ end
 
 -- Create namespace for extmarks
 local ns_id = vim.api.nvim_create_namespace("marko_highlights")
+
+-- Exposed so virtual.lua can tell an untouched default from a user override
+M.default_virtual_format = default_virtual_format
 
 function M.setup(opts)
   config = vim.tbl_deep_extend("force", default_config, opts or {})
