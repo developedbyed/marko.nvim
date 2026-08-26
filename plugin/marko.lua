@@ -14,6 +14,13 @@ end, {
 	desc = "Show marks in a popup window",
 })
 
+-- Toggle virtual text / gutter marks
+vim.api.nvim_create_user_command("MarkoToggleVirtual", function()
+	require("marko").toggle_virtual_marks()
+end, {
+	desc = "Toggle virtual text marks on/off",
+})
+
 -- Register navigation mode commands
 vim.api.nvim_create_user_command("MarkoToggleMode", function()
 	require("marko").toggle_navigation_mode()
