@@ -3,7 +3,7 @@
 A modern Neovim plugin for enhanced mark management with a beautiful popup interface and dual navigation modes.
 
 <p align="center">
-  <img src="assets/marco-polo.png" alt="Marco Polo" width="300" />
+  <img src="assets/marco-polo.png?v=2" alt="Marco Polo" width="300" />
 </p>
 
 ## Demo
