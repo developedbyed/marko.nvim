@@ -106,7 +106,7 @@ local function is_excluded(mark)
 end
 
 -- Get buffer marks using getmarklist - more reliable
-  for _, data in ipairs(vim.fn.getmarklist("%")) do
+  for _, data in ipairs(vim.fn.getmarklist(bufnr)) do
     local mark = data.mark:sub(2, 3)  -- Remove ' prefix
     local pos = data.pos
 
@@ -170,6 +170,9 @@ function M.start_timer()
   end
 
   local timer = vim.uv.new_timer()
+  if not timer then
+    return
+  end
   state.timer = timer
   timer:start(0, state.config.refresh_interval, vim.schedule_wrap(function()
     if not state.config.enabled then
