@@ -13,7 +13,7 @@ local default_config = {
   navigation_mode = "popup",
   keymaps = {
     delete = "d",
-    goto = "<CR>",
+    ["goto"] = "<CR>",  -- "goto" is a reserved word in Lua 5.2+
     close = "<Esc>",
   },
   -- Direct mode configuration

@@ -128,7 +128,7 @@ require('marko').setup({
   navigation_mode = "popup",  -- "popup" or "direct"
   keymaps = {
     delete = "d",
-    goto = "<CR>",            -- Can be a table, e.g. { "<CR>", "o" }
+    ["goto"] = "<CR>",        -- Can be a table, e.g. { "<CR>", "o" }
     close = "<Esc>",          -- Can be a table, e.g. { "<Esc>", "q" }
   },
   direct_mode = {
