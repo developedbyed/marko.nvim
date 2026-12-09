@@ -2,6 +2,10 @@
 
 A modern Neovim plugin for enhanced mark management with a beautiful popup interface and dual navigation modes.
 
+<p align="center">
+  <img src="assets/marco-polo.png?v=2" alt="Marco Polo" width="300" />
+</p>
+
 ## Demo
 
 https://github.com/user-attachments/assets/ed8e6942-fbd0-44d0-8f35-fcb1c9cdb6fb
@@ -20,18 +24,25 @@ https://github.com/user-attachments/assets/ed8e6942-fbd0-44d0-8f35-fcb1c9cdb6fb
 
 ## Installation
 
+### Using Neovim's built-in [vim.pack](https://neovim.io/doc/user/pack.html) (Neovim 0.12+)
+
+```lua
+vim.pack.add({
+  'https://github.com/developedbyed/marko.nvim',
+})
+
+require('marko').setup()
+```
+
+Update later with `:lua vim.pack.update()`.
+
 ### Using [lazy.nvim](https://github.com/folke/lazy.nvim)
 
 ```lua
 {
   'developedbyed/marko.nvim',
   config = function()
-    require('marko').setup({
-      width = 100,
-      height = 100,
-      border = "rounded",
-      title = " Marks ",
-    })
+    require('marko').setup()
   end,
 }
 ```
@@ -67,7 +78,7 @@ Plug 'developedbyed/marko.nvim'
    ```vim
    :Marko
    ```
-   Or use the default keymap: `"`
+   Or press the default keymap: `'`
 
 3. **Navigate in the popup**:
    - `j/k` - Navigate marks
@@ -83,7 +94,7 @@ Direct mode allows instant mark jumping without cursor navigation. The popup dis
 1. **Enable direct mode**:
    - Press `;` in the popup, or
    - Use command: `:MarkoDirectMode`, or 
-   - Use the configured toggle keymap
+   - Use the `direct_mode.mode_toggle_key` keymap, if you set one
 
 2. **Navigate directly** (popup must remain open):
    - Press any mark letter (`a`, `b`, `c`, etc.) to jump instantly to that mark
@@ -105,50 +116,36 @@ When enabled, marks are displayed as virtual text in your code:
 
 ## Configuration
 
+`setup()` is optional. Call it with no arguments to use these defaults, or pass only the options you want to change:
+
 ```lua
 require('marko').setup({
-  -- Popup window dimensions
-  width = 100,
-  height = 100,
-  
-  -- Border style: 'rounded', 'single', 'double', 'solid', 'shadow'
+  width = 0.8,                -- Popup width: fraction of editor (<= 1) or columns
+  height = 0.8,               -- Popup height: fraction of editor (<= 1) or rows
   border = "rounded",
-  
-  -- Popup title
-  title = " Marks ",
-  
-  -- Default keymap to open popup (set to false to disable)
-  default_keymap = '"',
-  
-  -- Navigation mode: "popup" (default) or "direct" (jump directly to marks)
-  navigation_mode = "popup",
-  
-  -- Key mappings within popup
-  -- Can be a single key (string) or multiple keys (table of strings)
+  title = " Marko ",
+  default_keymap = "'",       -- Open popup key; set to false to disable
+  navigation_mode = "popup",  -- "popup" or "direct"
   keymaps = {
     delete = "d",
-    goto = { "<CR>", "o" }, -- Example of multiple keys
-    close = { "<Esc>", "q" },
+    ["goto"] = "<CR>",        -- Can be a table, e.g. { "<CR>", "o" }
+    close = "<Esc>",          -- Can be a table, e.g. { "<Esc>", "q" }
   },
-  
-  -- Direct mode configuration
   direct_mode = {
-    mode_toggle_key = "<leader>mm", -- Key to toggle modes
+    mode_toggle_key = false,  -- Optional key to toggle modes, e.g. "<leader>mm"
   },
-  
-  -- Show marks from all buffers or just current buffer
-  show_all_buffers = false,
-  
-  -- Exclude certain marks from display
   exclude_marks = { "'", "`", "^", ".", "[", "]", "<", ">" },
-  
-  -- Virtual text configuration
+  show_all_buffers = true,    -- false = only the current buffer's marks
+  transparency = 0,           -- 0-100, popup background transparency
+  shadow = false,
+  separator = "│",
   virtual_text = {
-    enabled = true,        -- Enable virtual text marks
-    icon = "●",           -- Icon to display
-    hl_group = "Comment", -- Highlight group
-    position = "eol",     -- Position: "eol" or "overlay"
+    enabled = true,
+    icon = "●",
+    position = "eol",         -- "eol" or "overlay"
   },
+  columns = { filename = 25 },  -- Filename column width
+  -- highlights = { ... }     -- Override any highlight group; see lua/marko/config.lua
 })
 ```
 
@@ -159,7 +156,7 @@ require('marko').setup({
 ```lua
 -- Disable default keymap and set your own
 require('marko').setup({
-  default_keymap = false,  -- Disable default ""
+  default_keymap = false,  -- Disable the default key
 })
 
 -- Set custom keymap
@@ -175,14 +172,21 @@ end, { desc = 'Show marks popup' })
 
 ### Styling
 
-The plugin respects your colorscheme. You can customize the appearance using highlight groups:
+Highlights link to standard groups (`FloatBorder`, `Title`, `Function`, `Comment`, ...), so the popup follows your colorscheme with no setup. To change one group, give it colors in `highlights`:
 
 ```lua
--- Example customization
-vim.cmd([[
-  highlight link MarksPopupBorder FloatBorder
-  highlight link MarksPopupTitle Title
-]])
+require('marko').setup({
+  highlights = {
+    title = { fg = "#E5C07B", bold = true },
+    buffer_mark = { link = "Identifier" },  -- or link to another group
+  },
+})
+```
+
+Group names are `Marko` plus the key in `highlights`, e.g. `MarkoTitle`, `MarkoBufferMark`, `MarkoPopupModeBorder`. You can also override them after your colorscheme loads:
+
+```lua
+vim.api.nvim_set_hl(0, "MarkoBorder", { link = "FloatBorder" })
 ```
 
 ## Commands

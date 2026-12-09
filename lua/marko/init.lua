@@ -4,36 +4,36 @@ local M = {}
 function M.setup(opts)
   -- Setup configuration and highlights
   require('marko.config').setup(opts)
-  
+
   -- Setup syntax highlighting for the popup filetype
   require('marko.syntax').setup_filetype()
-  
+
   -- Setup virtual text marks
   local config = require('marko.config').get()
   if config.virtual_text then
     require('marko.virtual').setup(config.virtual_text)
     require('marko.virtual').setup_autocmds()
   end
-  
+
   -- Setup navigation mode
   if config.navigation_mode == "direct" then
     require('marko.direct').setup_keymaps()
   end
-  
+
   -- Setup default keymap if enabled (always opens popup for mode selection)
   if config.default_keymap then
     vim.keymap.set('n', config.default_keymap, function()
       M.toggle_marks()
     end, { desc = 'Toggle marks popup' })
   end
-  
+
   -- Setup mode toggle keymap
   if config.direct_mode.mode_toggle_key then
     vim.keymap.set('n', config.direct_mode.mode_toggle_key, function()
       M.toggle_navigation_mode()
     end, { desc = 'Toggle navigation mode (popup/direct)' })
   end
-  
+
   -- Setup autocommands for theme changes
   vim.api.nvim_create_autocmd("ColorScheme", {
     callback = function()
@@ -84,7 +84,7 @@ end
 function M.toggle_navigation_mode()
   local config = require('marko.config').get()
   local direct = require('marko.direct')
-  
+
   if config.navigation_mode == "popup" then
     -- Switch to direct mode
     config.navigation_mode = "direct"
@@ -93,6 +93,7 @@ function M.toggle_navigation_mode()
     vim.defer_fn(function()
       direct.setup_keymaps()
     end, 10)
+    require('marko.popup').refresh_mode()
     vim.notify("Switched to direct navigation mode", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,
@@ -102,8 +103,9 @@ function M.toggle_navigation_mode()
     config.navigation_mode = "popup"
     -- Force cleanup of direct mode keymaps
     direct.remove_keymaps()
+    require('marko.popup').refresh_mode()
     vim.notify("Switched to popup navigation mode", vim.log.levels.INFO, {
-      title = "Marko", 
+      title = "Marko",
       timeout = 2000,
     })
   end
@@ -113,7 +115,7 @@ end
 function M.enable_direct_mode()
   local config = require('marko.config').get()
   local direct = require('marko.direct')
-  
+
   if config.navigation_mode ~= "direct" then
     config.navigation_mode = "direct"
     -- Force cleanup first, then setup
@@ -121,6 +123,7 @@ function M.enable_direct_mode()
     vim.defer_fn(function()
       direct.setup_keymaps()
     end, 10)
+    require('marko.popup').refresh_mode()
     vim.notify("Direct navigation mode enabled", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,
@@ -132,11 +135,12 @@ end
 function M.enable_popup_mode()
   local config = require('marko.config').get()
   local direct = require('marko.direct')
-  
+
   if config.navigation_mode ~= "popup" then
     config.navigation_mode = "popup"
     -- Force cleanup of direct mode keymaps
     direct.remove_keymaps()
+    require('marko.popup').refresh_mode()
     vim.notify("Popup navigation mode enabled", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,
