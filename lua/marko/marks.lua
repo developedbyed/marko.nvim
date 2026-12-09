@@ -6,7 +6,7 @@ function M.get_buffer_marks()
 	local buf = vim.api.nvim_get_current_buf()
 
 	-- Use getmarklist for buffer marks - more consistent
-	for _, data in ipairs(vim.fn.getmarklist("%")) do
+	for _, data in ipairs(vim.fn.getmarklist(vim.api.nvim_get_current_buf())) do
 		local mark = data.mark:sub(2, 3)  -- Remove ' prefix
 		local pos = data.pos
 

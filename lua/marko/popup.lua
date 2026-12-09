@@ -1,7 +1,11 @@
 local M = {}
 
+-- Set by create_popup, nil when the popup is closed
+---@type integer?
 local popup_buf = nil
+---@type integer?
 local popup_win = nil
+---@type integer?
 local shadow_win = nil
 
 -- Check if popup is currently open
@@ -172,7 +176,7 @@ local function generate_column_headers(width)
 end
 
 -- Generate status bar with keybinding hints
-local function generate_status_bar()
+local function generate_status_bar(width)
   local config = require("marko.config").get()
 
   -- Show different hints based on navigation mode
@@ -185,7 +189,7 @@ local function generate_status_bar()
   end
 
   return {
-    string.rep("─", vim.api.nvim_win_get_width(popup_win)),  -- Separator spanning the window
+    string.rep("─", width),  -- Separator spanning the window
     status_text,
     ""  -- Empty line for spacing
   }
@@ -193,6 +197,9 @@ end
 
 -- Populate buffer with marks data
 function M.populate_buffer(marks)
+  if not popup_buf or not popup_win then
+    return
+  end
   local config = require("marko.config").get()
   local icons = require("marko.icons")
   local lines = {}
@@ -221,7 +228,7 @@ function M.populate_buffer(marks)
   end
 
   -- Add status bar
-  local status_lines = generate_status_bar()
+  local status_lines = generate_status_bar(win_width)
   for _, line in ipairs(status_lines) do
     table.insert(lines, line)
   end
@@ -246,6 +253,9 @@ end
 
 -- Apply highlighting to the buffer content
 function M.apply_highlighting(marks, marks_start_line)
+  if not popup_buf then
+    return
+  end
   local config = require("marko.config").get()
   local ns_id = require("marko.config").get_namespace()
 
@@ -394,6 +404,9 @@ end
 
 -- Set up keymaps for the popup
 function M.setup_keymaps()
+  if not popup_buf then
+    return
+  end
   local config = require("marko.config").get()
   local marks_module = require("marko.marks")
 
