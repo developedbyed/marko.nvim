@@ -57,7 +57,13 @@ function M.create_popup()
   vim.bo[popup_buf].filetype = "marko-popup"
   
   -- Calculate window size and position with new layout
-  local width = math.max(config.width, 80)  -- Minimum width for new layout
+  local function resolve_size(value, total)
+    if value <= 1 then
+      return math.floor(total * value)
+    end
+    return value
+  end
+  local width = math.max(resolve_size(config.width, vim.o.columns), 80)  -- Minimum width for new layout
   
   -- Account for header, column headers, status bar, and marks
   local header_lines = 4  -- Empty, mode indicator, stats, separator
@@ -66,7 +72,7 @@ function M.create_popup()
   local marks_lines = math.max(#marks, 1)  -- At least 1 for "no marks"
   local total_height = header_lines + column_header_lines + marks_lines + status_lines
   
-  local height = math.min(config.height, total_height)
+  local height = math.min(resolve_size(config.height, vim.o.lines), total_height)
   local row = math.ceil((vim.o.lines - height) / 2)
   local col = math.ceil((vim.o.columns - width) / 2)
   

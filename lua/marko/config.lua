@@ -1,9 +1,11 @@
 local M = {}
 
 local default_config = {
-  width = 90,   -- Wider for new layout with icons
-  height = 25,  -- More reasonable default height
-  border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },  -- Custom rounded border
+  -- Values <= 1 are a fraction of the editor size (0.8 = 80%);
+  -- larger values are absolute columns / rows.
+  width = 0.8,
+  height = 0.8,  -- Capped at the number of mark rows
+  border = "rounded",
   title = " Marko ",
   -- Default keymap to open popup (set to false to disable)
   default_keymap = "'",

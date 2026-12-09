@@ -120,9 +120,9 @@ When enabled, marks are displayed as virtual text in your code:
 
 ```lua
 require('marko').setup({
-  width = 90,                 -- Popup width
-  height = 25,                -- Popup height
-  border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
+  width = 0.8,                -- Popup width: fraction of editor (<= 1) or columns
+  height = 0.8,               -- Popup height: fraction of editor (<= 1) or rows
+  border = "rounded",
   title = " Marko ",
   default_keymap = "'",       -- Open popup key; set to false to disable
   navigation_mode = "popup",  -- "popup" or "direct"
