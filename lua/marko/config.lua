@@ -25,14 +25,14 @@ local default_config = {
   exclude_marks = { "'", "`", "^", ".", "[", "]", "<", ">" },
   -- Show buffer marks from all buffers or just current buffer
   show_all_buffers = true,
-  
+
   -- Visual styling options
   transparency = 0,  -- 0-100, window background transparency
   shadow = false,    -- Drop shadow effect
-  
+
   -- Separator character
   separator = "│",   -- Column separator
-  
+
   -- Virtual text marks configuration
   virtual_text = {
     enabled = true,        -- Show virtual text marks in buffers
@@ -42,12 +42,12 @@ local default_config = {
       return icon .. " " .. mark
     end
   },
-  
+
   -- Filename column width (other columns are sized by the layout itself)
   columns = {
     filename = 25,
   },
-  
+
   -- Highlight groups. Defaults link to standard groups, so they follow the
   -- active colorscheme. Give a group colors (fg/bg/bold/...) to override it.
   highlights = {
@@ -105,7 +105,7 @@ end
 -- Setup highlight groups
 local function setup_highlights()
   local highlights = config.highlights
-  
+
   -- Define all custom highlight groups
   local hl_groups = {
     -- Window highlights
@@ -113,35 +113,35 @@ local function setup_highlights()
     MarkoBorder = highlights.border,
     MarkoTitle = highlights.title,
     MarkoCursorLine = highlights.cursor_line,
-    
+
     -- Header and structure highlights
     MarkoStats = highlights.stats,
     MarkoSeparator = highlights.separator,
     MarkoColumnHeader = highlights.column_header,
     MarkoStatusBar = highlights.status_bar,
-    
+
     -- Content highlights
     MarkoBufferMark = highlights.buffer_mark,
     MarkoGlobalMark = highlights.global_mark,
     MarkoLineNumber = highlights.line_number,
     MarkoFilename = highlights.filename,
     MarkoContent = highlights.content,
-    
+
     -- Icon highlights
     MarkoIconBuffer = highlights.icon_buffer,
     MarkoIconGlobal = highlights.icon_global,
     MarkoIconFile = highlights.icon_file,
-    
+
     -- Mode-specific highlights
     MarkoPopupModeBorder = highlights.popup_mode_border,
     MarkoPopupModeTitle = highlights.popup_mode_title,
     MarkoPopupModeStatus = highlights.popup_mode_status,
-    
+
     MarkoDirectModeTitle = highlights.direct_mode_title,
     MarkoDirectModeBorder = highlights.direct_mode_border,
     MarkoDirectModeStatus = highlights.direct_mode_status,
   }
-  
+
   -- Apply highlight groups
   for group, opts in pairs(hl_groups) do
     apply_hl(group, opts)
@@ -153,7 +153,7 @@ local ns_id = vim.api.nvim_create_namespace("marko_highlights")
 
 function M.setup(opts)
   config = vim.tbl_deep_extend("force", default_config, opts or {})
-  
+
   -- Setup highlights after config is merged
   setup_highlights()
 end
