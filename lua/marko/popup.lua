@@ -120,7 +120,7 @@ function M.create_popup()
 end
 
 -- Generate header with stats and mode indicator
-local function generate_header(marks)
+local function generate_header(marks, width)
   local icons = require("marko.icons")
   local config = require("marko.config").get()
   local buffer_count = 0
@@ -136,7 +136,7 @@ local function generate_header(marks)
   
   -- Mode indicator with centered alignment
   local mode_text = config.navigation_mode == "direct" and "Direct" or "Popup"
-  local mode_line = string.format("%s%s", string.rep(" ", math.floor((80 - #mode_text) / 2)), mode_text)
+  local mode_line = string.format("%s%s", string.rep(" ", math.floor((width - #mode_text) / 2)), mode_text)
   
   local stats = string.format("  %d Global %s %d Buffer", 
     global_count, icons.icons.separator, buffer_count)
@@ -145,27 +145,30 @@ local function generate_header(marks)
     "",  -- Empty line for spacing
     mode_line,  -- Mode indicator line
     stats,
-    string.rep("─", 80),  -- Separator line (wider for better coverage)
+    string.rep("─", width),  -- Separator spanning the window
   }
 end
 
 -- Generate column headers that align with mark content
-local function generate_column_headers()
+local function generate_column_headers(width)
   local icons = require("marko.icons")
-  
-  -- Match the exact format from icons.format_mark_line:
-  -- mark_icon + mark + separator + line + separator + file_icon + filename + content
-  local header_line = string.format("  %s %s %4s %s %s",
-    "M",                 -- Simplified mark column
-    icons.icons.separator, -- Same separator
-    "Line",              -- Line number (4 chars wide to match mark lines)
-    icons.icons.separator, -- Same separator
-    "File"               -- Combined file and content
+  local config = require("marko.config").get()
+
+  -- Must match the layout from icons.format_mark_line:
+  -- mark | line | filename (fixed width) | content
+  local header_line = string.format("  %s %s %4s %s %-" .. config.columns.filename .. "s %s %s",
+    "M",
+    icons.icons.separator,
+    "Line",
+    icons.icons.separator,
+    "File",
+    icons.icons.separator,
+    "Content"
   )
-  
+
   return {
     header_line,
-    string.rep("─", 80),  -- Separator line
+    string.rep("─", width),  -- Separator spanning the window
   }
 end
 
@@ -186,7 +189,7 @@ local function generate_status_bar()
   end
   
   return {
-    string.rep("─", 60),  -- Separator line
+    string.rep("─", vim.api.nvim_win_get_width(popup_win)),  -- Separator spanning the window
     status_text,
     ""  -- Empty line for spacing
   }
@@ -200,13 +203,14 @@ function M.populate_buffer(marks)
   local lines = {}
   
   -- Add header
-  local header_lines = generate_header(marks)
+  local win_width = vim.api.nvim_win_get_width(popup_win)
+  local header_lines = generate_header(marks, win_width)
   for _, line in ipairs(header_lines) do
     table.insert(lines, line)
   end
   
   -- Add column headers
-  local column_header_lines = generate_column_headers()
+  local column_header_lines = generate_column_headers(win_width)
   for _, line in ipairs(column_header_lines) do
     table.insert(lines, line)
   end
@@ -286,7 +290,7 @@ function M.apply_highlighting(marks, marks_start_line)
     end
     
     -- Highlight column headers
-    if line:match("Mark") then
+    if line:find("│ Line │", 1, true) then
       vim.api.nvim_buf_set_extmark(popup_buf, ns_id, line_idx, 0, {
         end_col = #line,
         hl_group = "MarkoColumnHeader"
@@ -374,21 +378,18 @@ function M.apply_highlighting(marks, marks_start_line)
       start_pos = sep_pos + 1
     end
     
-    -- Filename is between 1st and 2nd separator (format: mark | line | file content)
-    if #separators >= 2 then
-      local filename_start = separators[1] + 1
-      local filename_end = separators[2] - 1
-      if filename_start <= filename_end then
-        -- Skip the file icon and space, find where actual filename starts
-        local filename_section = line_content:sub(filename_start, filename_end)
-        local icon_end = filename_section:find(" ") or 0
-        if icon_end > 0 then
-          filename_start = filename_start + icon_end
-          vim.api.nvim_buf_set_extmark(popup_buf, ns_id, line_idx, filename_start - 1, {
-            end_col = filename_end,
-            hl_group = "MarkoFilename"
-          })
-        end
+    -- Filename sits between the 2nd and 3rd separators (mark | line | file | content)
+    if #separators >= 3 then
+      local filename_start = separators[2] + 1
+      local filename_end = separators[3] - 1
+      local filename_section = line_content:sub(filename_start, filename_end)
+      local leading = #(filename_section:match("^%s*"))
+      local trimmed = filename_section:match("^%s*(.-)%s*$")
+      if #trimmed > 0 then
+        vim.api.nvim_buf_set_extmark(popup_buf, ns_id, line_idx, filename_start - 1 + leading, {
+          end_col = filename_start - 1 + leading + #trimmed,
+          hl_group = "MarkoFilename"
+        })
       end
     end
     

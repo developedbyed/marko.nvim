@@ -96,14 +96,19 @@ function M.format_mark_line(mark, config)
     filename = "..." .. truncated
   end
   
-  -- Create formatted line without mark type icon
-  return string.format("%s %s %4d %s %s %s",
+  -- Pad to a fixed width so the separators and content line up
+  local file_width = config.columns.filename
+  local padding = math.max(file_width - vim.fn.strdisplaywidth(filename), 0)
+
+  return string.format("%s %s %4d %s %s%s %s %s",
     mark.mark,           -- Mark letter
     M.icons.separator,   -- Separator
     mark.line,           -- Line number
     M.icons.separator,   -- Separator
     filename,            -- Filename
-    mark.text:sub(1, 40) -- Content preview (shorter for better layout)
+    string.rep(" ", padding),
+    M.icons.separator,   -- Separator before content
+    mark.text:sub(1, 40) -- Content preview
   )
 end
 
