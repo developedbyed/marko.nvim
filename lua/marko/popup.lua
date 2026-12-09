@@ -139,7 +139,7 @@ local function generate_header(marks, width)
   local mode_line = string.format("%s%s", string.rep(" ", math.floor((width - #mode_text) / 2)), mode_text)
   
   local stats = string.format("  %d Global %s %d Buffer", 
-    global_count, icons.icons.separator, buffer_count)
+    global_count, config.separator, buffer_count)
   
   return {
     "",  -- Empty line for spacing
@@ -156,13 +156,14 @@ local function generate_column_headers(width)
 
   -- Must match the layout from icons.format_mark_line:
   -- mark | line | filename (fixed width) | content
+  local sep = config.separator
   local header_line = string.format("  %s %s %4s %s %-" .. config.columns.filename .. "s %s %s",
     "M",
-    icons.icons.separator,
+    sep,
     "Line",
-    icons.icons.separator,
+    sep,
     "File",
-    icons.icons.separator,
+    sep,
     "Content"
   )
 
@@ -288,7 +289,7 @@ function M.apply_highlighting(marks, marks_start_line)
     end
     
     -- Highlight column headers
-    if line:find("│ Line │", 1, true) then
+    if line:find(config.separator .. " Line " .. config.separator, 1, true) then
       vim.api.nvim_buf_set_extmark(popup_buf, ns_id, line_idx, 0, {
         end_col = #line,
         hl_group = "MarkoColumnHeader"

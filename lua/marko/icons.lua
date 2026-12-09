@@ -100,14 +100,15 @@ function M.format_mark_line(mark, config)
   local file_width = config.columns.filename
   local padding = math.max(file_width - vim.fn.strdisplaywidth(filename), 0)
 
+  local sep = config.separator
   return string.format("%s %s %4d %s %s%s %s %s",
     mark.mark,           -- Mark letter
-    M.icons.separator,   -- Separator
+    sep,                 -- Separator
     mark.line,           -- Line number
-    M.icons.separator,   -- Separator
+    sep,                 -- Separator
     filename,            -- Filename
     string.rep(" ", padding),
-    M.icons.separator,   -- Separator before content
+    sep,                 -- Separator before content
     mark.text:sub(1, 40) -- Content preview
   )
 end
