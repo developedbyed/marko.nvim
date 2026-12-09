@@ -18,8 +18,9 @@ local default_config = {
   },
   -- Direct mode configuration
   direct_mode = {
-    -- Key to toggle between popup and direct modes
-    mode_toggle_key = "<leader>mm",
+    -- Optional key to toggle between popup and direct modes (off by default;
+    -- use :MarkoToggleMode or press ';' in the popup)
+    mode_toggle_key = false,
   },
   exclude_marks = { "'", "`", "^", ".", "[", "]", "<", ">" },
   -- Show buffer marks from all buffers or just current buffer

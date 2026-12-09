@@ -94,7 +94,7 @@ Direct mode allows instant mark jumping without cursor navigation. The popup dis
 1. **Enable direct mode**:
    - Press `;` in the popup, or
    - Use command: `:MarkoDirectMode`, or 
-   - Use the configured toggle keymap
+   - Use the `direct_mode.mode_toggle_key` keymap, if you set one
 
 2. **Navigate directly** (popup must remain open):
    - Press any mark letter (`a`, `b`, `c`, etc.) to jump instantly to that mark
@@ -132,7 +132,7 @@ require('marko').setup({
     close = "<Esc>",          -- Can be a table, e.g. { "<Esc>", "q" }
   },
   direct_mode = {
-    mode_toggle_key = "<leader>mm",
+    mode_toggle_key = false,  -- Optional key to toggle modes, e.g. "<leader>mm"
   },
   exclude_marks = { "'", "`", "^", ".", "[", "]", "<", ">" },
   show_all_buffers = true,    -- false = only the current buffer's marks
