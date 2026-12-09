@@ -172,14 +172,21 @@ end, { desc = 'Show marks popup' })
 
 ### Styling
 
-The plugin respects your colorscheme. You can customize the appearance using highlight groups:
+Highlights link to standard groups (`FloatBorder`, `Title`, `Function`, `Comment`, ...), so the popup follows your colorscheme with no setup. To change one group, give it colors in `highlights`:
 
 ```lua
--- Example customization
-vim.cmd([[
-  highlight link MarksPopupBorder FloatBorder
-  highlight link MarksPopupTitle Title
-]])
+require('marko').setup({
+  highlights = {
+    title = { fg = "#E5C07B", bold = true },
+    buffer_mark = { link = "Identifier" },  -- or link to another group
+  },
+})
+```
+
+Group names are `Marko` plus the key in `highlights`, e.g. `MarkoTitle`, `MarkoBufferMark`, `MarkoPopupModeBorder`. You can also override them after your colorscheme loads:
+
+```lua
+vim.api.nvim_set_hl(0, "MarkoBorder", { link = "FloatBorder" })
 ```
 
 ## Commands

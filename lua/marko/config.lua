@@ -48,44 +48,59 @@ local default_config = {
     filename = 25,
   },
   
-  -- Custom highlight groups (users can override these)
+  -- Highlight groups. Defaults link to standard groups, so they follow the
+  -- active colorscheme. Give a group colors (fg/bg/bold/...) to override it.
   highlights = {
-    -- Window highlights
-    normal = { bg = "NONE" },                       -- Transparent background
-    border = { fg = "#5C6370", bg = "NONE" },       -- Gray border with transparent bg
-    title = { fg = "#E5C07B", bold = true },        -- Yellow/gold for title
-    cursor_line = { bg = "#3E4451" },
-    
-    -- Header and structure highlights
-    stats = { fg = "#56B6C2", italic = true },      -- Cyan for stats
-    separator = { fg = "#5C6370" },                 -- Dark gray for separators
-    column_header = { fg = "#C678DD", bold = true }, -- Purple for column headers
-    status_bar = { fg = "#98C379", italic = true }, -- Green for status bar
-    
-    -- Content highlights
-    buffer_mark = { fg = "#61AFEF", bold = true },  -- Blue for buffer marks
-    global_mark = { fg = "#E06C75", bold = true },  -- Red for global marks
-    line_number = { fg = "#ABB2BF" },               -- Gray for line numbers
-    filename = { fg = "#98C379", italic = true },   -- Green for filenames
-    content = { fg = "#ABB2BF" },                   -- Gray for content
-    
-    -- Icon highlights
-    icon_buffer = { fg = "#61AFEF" },               -- Blue for buffer icons
-    icon_global = { fg = "#E06C75" },               -- Red for global icons
-    icon_file = { fg = "#D19A66" },                 -- Orange for file icons
-    
-    -- Mode-specific highlights
-    popup_mode_border = { fg = "#61AFEF", bg = "NONE" },                   -- Blue border in popup mode
-    popup_mode_title = { fg = "#61AFEF", bold = true },                    -- Blue title in popup mode  
-    popup_mode_status = { fg = "#61AFEF", italic = true },                 -- Blue status in popup mode
-    
-    direct_mode_title = { fg = "#E06C75", bold = true },                   -- Red for direct mode title
-    direct_mode_border = { fg = "#E06C75", bg = "NONE" },                  -- Red border in direct mode
-    direct_mode_status = { fg = "#E06C75", italic = true },                -- Red status in direct mode
+    -- Window
+    normal = { link = "NormalFloat" },
+    border = { link = "FloatBorder" },
+    title = { link = "Title" },
+    cursor_line = { link = "CursorLine" },
+
+    -- Header and structure
+    stats = { link = "Special" },
+    separator = { link = "NonText" },
+    column_header = { link = "Type" },
+    status_bar = { link = "Comment" },
+
+    -- Content
+    buffer_mark = { link = "Function" },
+    global_mark = { link = "Constant" },
+    line_number = { link = "LineNr" },
+    filename = { link = "Directory" },
+    content = { link = "Normal" },
+
+    -- Icons
+    icon_buffer = { link = "Function" },
+    icon_global = { link = "Constant" },
+    icon_file = { link = "Directory" },
+
+    -- Popup mode (blue) and direct mode (red)
+    popup_mode_border = { link = "DiagnosticInfo" },
+    popup_mode_title = { link = "DiagnosticInfo" },
+    popup_mode_status = { link = "DiagnosticInfo" },
+    direct_mode_title = { link = "DiagnosticError" },
+    direct_mode_border = { link = "DiagnosticError" },
+    direct_mode_status = { link = "DiagnosticError" },
   }
 }
 
 local config = default_config
+
+-- Apply one group. A link is dropped if the user also gave it colors,
+-- because nvim_set_hl ignores the other attributes when a link is set.
+local function apply_hl(name, opts)
+  opts = vim.deepcopy(opts or {})
+  if opts.link then
+    for key in pairs(opts) do
+      if key ~= "link" then
+        opts.link = nil
+        break
+      end
+    end
+  end
+  vim.api.nvim_set_hl(0, name, opts)
+end
 
 -- Setup highlight groups
 local function setup_highlights()
@@ -129,7 +144,7 @@ local function setup_highlights()
   
   -- Apply highlight groups
   for group, opts in pairs(hl_groups) do
-    vim.api.nvim_set_hl(0, group, opts)
+    apply_hl(group, opts)
   end
 end
 
