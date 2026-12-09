@@ -178,14 +178,12 @@ local function generate_status_bar()
   local icons = require("marko.icons")
   
   -- Show different hints based on navigation mode
+  -- Plain text only: Nerd Font glyphs and arrows render badly without a patched font
   local status_text = ""
   if config.navigation_mode == "popup" then
-    status_text = string.format("  J/K ↕  D %s  Esc/' %s  ; - Direct Mode", 
-      icons.icons.delete,
-      icons.icons.escape)
+    status_text = "  j/k move   d delete   Enter jump   Esc/' close   ; direct mode"
   else
-    status_text = string.format("  Press mark key to jump  Esc/' %s  ; - Popup Mode", 
-      icons.icons.escape)
+    status_text = "  Press mark key to jump   Esc/' close   ; popup mode"
   end
   
   return {
@@ -298,7 +296,7 @@ function M.apply_highlighting(marks, marks_start_line)
     end
     
     -- Highlight status bar with mode-specific colors
-    if line:match("J/K") or line:match("Press mark key") then  -- Status bar line
+    if line:match("j/k move") or line:match("Press mark key") then  -- Status bar line
       local status_hl = config.navigation_mode == "direct" and "MarkoDirectModeStatus" or "MarkoPopupModeStatus"
       vim.api.nvim_buf_set_extmark(popup_buf, ns_id, line_idx, 0, {
         end_col = #line,
