@@ -131,6 +131,9 @@ function M.toggle()
   state.config.enabled = not state.config.enabled
 
   if state.config.enabled then
+    -- Autocmds and the refresh timer only exist after setup; start them here.
+    -- setup_autocmds clears its own group, so calling it again is safe.
+    M.setup_autocmds()
     -- Refresh all buffers
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
       if vim.api.nvim_buf_is_loaded(bufnr) then
@@ -169,7 +172,8 @@ function M.start_timer()
     state.timer:close()
   end
 
-  local timer = vim.uv.new_timer()
+  local uv = vim.uv or vim.loop  -- vim.uv needs Neovim 0.10+
+  local timer = uv.new_timer()
   if not timer then
     return
   end
