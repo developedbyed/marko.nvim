@@ -2,6 +2,10 @@
 
 A modern Neovim plugin for enhanced mark management with a beautiful popup interface and dual navigation modes.
 
+<p align="center">
+  <img src="assets/marco-polo.png" alt="Marco Polo" width="300" />
+</p>
+
 ## Demo
 
 https://github.com/user-attachments/assets/ed8e6942-fbd0-44d0-8f35-fcb1c9cdb6fb
@@ -19,6 +23,23 @@ https://github.com/user-attachments/assets/ed8e6942-fbd0-44d0-8f35-fcb1c9cdb6fb
 - **Responsive design** that adapts to your terminal size
 
 ## Installation
+
+### Using Neovim's built-in [vim.pack](https://neovim.io/doc/user/pack.html) (Neovim 0.12+)
+
+```lua
+vim.pack.add({
+  'https://github.com/developedbyed/marko.nvim',
+})
+
+require('marko').setup({
+  width = 100,
+  height = 100,
+  border = "rounded",
+  title = " Marks ",
+})
+```
+
+Update later with `:lua vim.pack.update()`.
 
 ### Using [lazy.nvim](https://github.com/folke/lazy.nvim)
 
