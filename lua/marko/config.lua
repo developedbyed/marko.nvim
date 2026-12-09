@@ -55,7 +55,7 @@ local default_config = {
     normal = { link = "NormalFloat" },
     border = { link = "FloatBorder" },
     title = { link = "Title" },
-    cursor_line = { link = "CursorLine" },
+    cursor_line = { link = "Visual" },
 
     -- Header and structure
     stats = { link = "Special" },
