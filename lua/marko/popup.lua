@@ -395,35 +395,42 @@ function M.apply_highlighting(marks, marks_start_line)
 end
 
 -- Set up keymaps for the popup
--- Add (enabled) or remove the a-z / A-Z jump keys in the popup buffer
-local function set_direct_keymaps(enabled)
-  local marks_module = require("marko.marks")
-  local mark_chars = {}
+local function all_mark_chars()
+  local chars = {}
   for i = string.byte('a'), string.byte('z') do
-    table.insert(mark_chars, string.char(i))
+    table.insert(chars, string.char(i))
   end
   for i = string.byte('A'), string.byte('Z') do
-    table.insert(mark_chars, string.char(i))
+    table.insert(chars, string.char(i))
   end
-  for _, mark in ipairs(mark_chars) do
-    if enabled then
-      vim.keymap.set("n", mark, function()
-        local marks_data = vim.b[popup_buf].marks_data
-        for _, mark_info in ipairs(marks_data or {}) do
-          if mark_info.mark == mark then
-            M.close_popup()
-            marks_module.goto_mark(mark_info)
-            return
-          end
+  return chars
+end
+
+-- Direct mode: a-z / A-Z jump straight to the mark (buffer-local)
+local function set_direct_keymaps()
+  local marks_module = require("marko.marks")
+  for _, mark in ipairs(all_mark_chars()) do
+    vim.keymap.set("n", mark, function()
+      local marks_data = vim.b[popup_buf].marks_data
+      for _, mark_info in ipairs(marks_data or {}) do
+        if mark_info.mark == mark then
+          M.close_popup()
+          marks_module.goto_mark(mark_info)
+          return
         end
-        vim.notify("Mark '" .. mark .. "' does not exist", vim.log.levels.WARN, {
-          title = "Marko",
-          timeout = 1500,
-        })
-      end, { buffer = popup_buf, silent = true, desc = "Jump to mark " .. mark })
-    else
-      pcall(vim.keymap.del, "n", mark, { buffer = popup_buf })
-    end
+      end
+      vim.notify("Mark '" .. mark .. "' does not exist", vim.log.levels.WARN, {
+        title = "Marko",
+        timeout = 1500,
+      })
+    end, { buffer = popup_buf, silent = true, desc = "Jump to mark " .. mark })
+  end
+end
+
+-- Remove every a-z / A-Z buffer map, so the popup keys can be set again
+local function clear_direct_keymaps()
+  for _, mark in ipairs(all_mark_chars()) do
+    pcall(vim.keymap.del, "n", mark, { buffer = popup_buf })
   end
 end
 
@@ -544,8 +551,10 @@ function M.setup_keymaps()
     require('marko').toggle_navigation_mode()  -- Refreshes the popup in place
   end, { buffer = popup_buf, silent = true, desc = "Toggle navigation mode" })
 
-  -- Direct mode jump keys (a-z, A-Z) are added or removed in place
-  set_direct_keymaps(config.navigation_mode == "direct")
+  -- Direct mode jump keys go last so they replace any popup key on the same letter
+  if config.navigation_mode == "direct" then
+    set_direct_keymaps()
+  end
 end
 
 -- Re-render the open popup for the current mode without recreating the window
@@ -556,8 +565,10 @@ function M.refresh_mode()
   local config = require("marko.config").get()
   vim.wo[popup_win].winhl = mode_winhl(config)
   local cursor = vim.api.nvim_win_get_cursor(popup_win)
+  -- Clear, then set up again: popup keys such as d and o share letters with the jump keys
+  clear_direct_keymaps()
+  M.setup_keymaps()
   M.populate_buffer(require("marko.marks").get_all_marks())
-  set_direct_keymaps(config.navigation_mode == "direct")
   pcall(vim.api.nvim_win_set_cursor, popup_win, cursor)
 end
 
