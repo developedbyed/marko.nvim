@@ -93,6 +93,7 @@ function M.toggle_navigation_mode()
     vim.defer_fn(function()
       direct.setup_keymaps()
     end, 10)
+    require('marko.popup').refresh_mode()
     vim.notify("Switched to direct navigation mode", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,
@@ -102,6 +103,7 @@ function M.toggle_navigation_mode()
     config.navigation_mode = "popup"
     -- Force cleanup of direct mode keymaps
     direct.remove_keymaps()
+    require('marko.popup').refresh_mode()
     vim.notify("Switched to popup navigation mode", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,
@@ -121,6 +123,7 @@ function M.enable_direct_mode()
     vim.defer_fn(function()
       direct.setup_keymaps()
     end, 10)
+    require('marko.popup').refresh_mode()
     vim.notify("Direct navigation mode enabled", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,
@@ -137,6 +140,7 @@ function M.enable_popup_mode()
     config.navigation_mode = "popup"
     -- Force cleanup of direct mode keymaps
     direct.remove_keymaps()
+    require('marko.popup').refresh_mode()
     vim.notify("Popup navigation mode enabled", vim.log.levels.INFO, {
       title = "Marko",
       timeout = 2000,

@@ -40,6 +40,12 @@ local function create_shadow(width, height, row, col)
   return shadow
 end
 
+-- Window highlights; the border color shows the navigation mode
+local function mode_winhl(config)
+  local border_hl = config.navigation_mode == "direct" and "MarkoDirectModeBorder" or "MarkoPopupModeBorder"
+  return string.format("Normal:MarkoNormal,FloatBorder:%s,CursorLine:MarkoCursorLine", border_hl)
+end
+
 -- Create the popup window
 function M.create_popup()
   local config = require("marko.config").get()
@@ -101,8 +107,7 @@ function M.create_popup()
   })
 
   -- Set window options with custom highlights based on mode
-  local border_hl = config.navigation_mode == "direct" and "MarkoDirectModeBorder" or "MarkoPopupModeBorder"
-  local winhl = string.format("Normal:MarkoNormal,FloatBorder:%s,CursorLine:MarkoCursorLine", border_hl)
+  local winhl = mode_winhl(config)
   vim.wo[popup_win].winhl = winhl
 
   -- Ensure clean background for the border area
@@ -228,6 +233,7 @@ function M.populate_buffer(marks)
     table.insert(lines, line)
   end
 
+  vim.bo[popup_buf].modifiable = true  -- Re-render may run on a read-only buffer
   vim.api.nvim_buf_set_lines(popup_buf, 0, -1, false, lines)
   vim.bo[popup_buf].modifiable = false
 
@@ -389,6 +395,38 @@ function M.apply_highlighting(marks, marks_start_line)
 end
 
 -- Set up keymaps for the popup
+-- Add (enabled) or remove the a-z / A-Z jump keys in the popup buffer
+local function set_direct_keymaps(enabled)
+  local marks_module = require("marko.marks")
+  local mark_chars = {}
+  for i = string.byte('a'), string.byte('z') do
+    table.insert(mark_chars, string.char(i))
+  end
+  for i = string.byte('A'), string.byte('Z') do
+    table.insert(mark_chars, string.char(i))
+  end
+  for _, mark in ipairs(mark_chars) do
+    if enabled then
+      vim.keymap.set("n", mark, function()
+        local marks_data = vim.b[popup_buf].marks_data
+        for _, mark_info in ipairs(marks_data or {}) do
+          if mark_info.mark == mark then
+            M.close_popup()
+            marks_module.goto_mark(mark_info)
+            return
+          end
+        end
+        vim.notify("Mark '" .. mark .. "' does not exist", vim.log.levels.WARN, {
+          title = "Marko",
+          timeout = 1500,
+        })
+      end, { buffer = popup_buf, silent = true, desc = "Jump to mark " .. mark })
+    else
+      pcall(vim.keymap.del, "n", mark, { buffer = popup_buf })
+    end
+  end
+end
+
 function M.setup_keymaps()
   if not popup_buf then
     return
@@ -503,54 +541,24 @@ function M.setup_keymaps()
 
   -- Add mode toggle keymap in popup (keep popup open and refresh)
   vim.keymap.set("n", ";", function()
-    require('marko').toggle_navigation_mode()
-    -- Force a complete refresh to ensure mode-specific behavior
-    vim.defer_fn(function()
-      if M.is_open() then
-        M.close_popup()
-        vim.defer_fn(function()
-          M.create_popup()
-        end, 20)
-      end
-    end, 50)
+    require('marko').toggle_navigation_mode()  -- Refreshes the popup in place
   end, { buffer = popup_buf, silent = true, desc = "Toggle navigation mode" })
 
-  -- Set up direct mode mark jumping (only when in direct mode)
-  if config.navigation_mode == "direct" then
-    local mark_chars = {}
-    -- Buffer marks a-z
-    for i = string.byte('a'), string.byte('z') do
-      table.insert(mark_chars, string.char(i))
-    end
-    -- Global marks A-Z
-    for i = string.byte('A'), string.byte('Z') do
-      table.insert(mark_chars, string.char(i))
-    end
+  -- Direct mode jump keys (a-z, A-Z) are added or removed in place
+  set_direct_keymaps(config.navigation_mode == "direct")
+end
 
-    -- Set up direct mark jumping keymaps in popup buffer
-    for _, mark in ipairs(mark_chars) do
-      vim.keymap.set("n", mark, function()
-        local marks_data = vim.b[popup_buf].marks_data
-
-        -- Find the mark and jump to it
-        if marks_data then
-          for _, mark_info in ipairs(marks_data) do
-            if mark_info.mark == mark then
-              M.close_popup()
-              marks_module.goto_mark(mark_info)
-              return
-            end
-          end
-        end
-
-        -- Mark not found
-        vim.notify("Mark '" .. mark .. "' does not exist", vim.log.levels.WARN, {
-          title = "Marko",
-          timeout = 1500,
-        })
-      end, { buffer = popup_buf, silent = true, desc = "Jump to mark " .. mark })
-    end
+-- Re-render the open popup for the current mode without recreating the window
+function M.refresh_mode()
+  if not popup_win or not vim.api.nvim_win_is_valid(popup_win) then
+    return
   end
+  local config = require("marko.config").get()
+  vim.wo[popup_win].winhl = mode_winhl(config)
+  local cursor = vim.api.nvim_win_get_cursor(popup_win)
+  M.populate_buffer(require("marko.marks").get_all_marks())
+  set_direct_keymaps(config.navigation_mode == "direct")
+  pcall(vim.api.nvim_win_set_cursor, popup_win, cursor)
 end
 
 -- Close the popup
