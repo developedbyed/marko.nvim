@@ -33,6 +33,12 @@ end, {
 	desc = "Enable popup navigation mode",
 })
 
+vim.api.nvim_create_user_command("MarkoToggleVirtual", function()
+	require("marko").toggle_virtual_marks()
+end, {
+	desc = "Toggle virtual text marks on/off",
+})
+
 -- Set up default keymap (configurable)
 vim.defer_fn(function()
 	local config = require("marko.config").get()
