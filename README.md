@@ -31,12 +31,7 @@ vim.pack.add({
   'https://github.com/developedbyed/marko.nvim',
 })
 
-require('marko').setup({
-  width = 100,
-  height = 100,
-  border = "rounded",
-  title = " Marks ",
-})
+require('marko').setup()
 ```
 
 Update later with `:lua vim.pack.update()`.
@@ -47,12 +42,7 @@ Update later with `:lua vim.pack.update()`.
 {
   'developedbyed/marko.nvim',
   config = function()
-    require('marko').setup({
-      width = 100,
-      height = 100,
-      border = "rounded",
-      title = " Marks ",
-    })
+    require('marko').setup()
   end,
 }
 ```
@@ -88,7 +78,7 @@ Plug 'developedbyed/marko.nvim'
    ```vim
    :Marko
    ```
-   Or use the default keymap: `"`
+   Or press the default keymap: `'`
 
 3. **Navigate in the popup**:
    - `j/k` - Navigate marks
@@ -126,50 +116,36 @@ When enabled, marks are displayed as virtual text in your code:
 
 ## Configuration
 
+`setup()` is optional. Call it with no arguments to use these defaults, or pass only the options you want to change:
+
 ```lua
 require('marko').setup({
-  -- Popup window dimensions
-  width = 100,
-  height = 100,
-  
-  -- Border style: 'rounded', 'single', 'double', 'solid', 'shadow'
-  border = "rounded",
-  
-  -- Popup title
-  title = " Marks ",
-  
-  -- Default keymap to open popup (set to false to disable)
-  default_keymap = '"',
-  
-  -- Navigation mode: "popup" (default) or "direct" (jump directly to marks)
-  navigation_mode = "popup",
-  
-  -- Key mappings within popup
-  -- Can be a single key (string) or multiple keys (table of strings)
+  width = 90,                 -- Popup width
+  height = 25,                -- Popup height
+  border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
+  title = " Marko ",
+  default_keymap = "'",       -- Open popup key; set to false to disable
+  navigation_mode = "popup",  -- "popup" or "direct"
   keymaps = {
     delete = "d",
-    goto = { "<CR>", "o" }, -- Example of multiple keys
-    close = { "<Esc>", "q" },
+    goto = "<CR>",            -- Can be a table, e.g. { "<CR>", "o" }
+    close = "<Esc>",          -- Can be a table, e.g. { "<Esc>", "q" }
   },
-  
-  -- Direct mode configuration
   direct_mode = {
-    mode_toggle_key = "<leader>mm", -- Key to toggle modes
+    mode_toggle_key = "<leader>mm",
   },
-  
-  -- Show marks from all buffers or just current buffer
-  show_all_buffers = false,
-  
-  -- Exclude certain marks from display
   exclude_marks = { "'", "`", "^", ".", "[", "]", "<", ">" },
-  
-  -- Virtual text configuration
+  show_all_buffers = true,    -- false = only the current buffer's marks
+  transparency = 0,           -- 0-100, popup background transparency
+  shadow = false,
+  separator = "│",
   virtual_text = {
-    enabled = true,        -- Enable virtual text marks
-    icon = "●",           -- Icon to display
-    hl_group = "Comment", -- Highlight group
-    position = "eol",     -- Position: "eol" or "overlay"
+    enabled = true,
+    icon = "●",
+    position = "eol",         -- "eol" or "overlay"
   },
+  columns = { icon = 3, mark = 4, line = 6, filename = 25, separator = 2 },
+  -- highlights = { ... }     -- Override any highlight group; see lua/marko/config.lua
 })
 ```
 
@@ -180,7 +156,7 @@ require('marko').setup({
 ```lua
 -- Disable default keymap and set your own
 require('marko').setup({
-  default_keymap = false,  -- Disable default ""
+  default_keymap = false,  -- Disable the default key
 })
 
 -- Set custom keymap
