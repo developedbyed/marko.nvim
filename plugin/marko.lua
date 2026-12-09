@@ -39,6 +39,9 @@ end, {
 	desc = "Toggle virtual text marks on/off",
 })
 
+-- Highlight groups work without setup(): they link to standard groups
+require("marko.config").refresh_highlights()
+
 -- Set up default keymap (configurable)
 vim.defer_fn(function()
 	local config = require("marko.config").get()
