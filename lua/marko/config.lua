@@ -43,13 +43,9 @@ local default_config = {
     end
   },
   
-  -- Column widths for better alignment
+  -- Filename column width (other columns are sized by the layout itself)
   columns = {
-    icon = 3,
-    mark = 4,
-    line = 6,
     filename = 25,
-    separator = 2
   },
   
   -- Custom highlight groups (users can override these)

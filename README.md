@@ -144,7 +144,7 @@ require('marko').setup({
     icon = "●",
     position = "eol",         -- "eol" or "overlay"
   },
-  columns = { icon = 3, mark = 4, line = 6, filename = 25, separator = 2 },
+  columns = { filename = 25 },  -- Filename column width
   -- highlights = { ... }     -- Override any highlight group; see lua/marko/config.lua
 })
 ```
