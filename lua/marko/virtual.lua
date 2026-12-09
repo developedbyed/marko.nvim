@@ -92,12 +92,22 @@ function M.refresh_buffer_marks(bufnr)
     return
   end
   
-  -- Get buffer marks using getmarklist - more reliable
+  -- Respect exclude_marks from the main config
+local function is_excluded(mark)
+  for _, name in ipairs(require("marko.config").get().exclude_marks or {}) do
+    if name == mark then
+      return true
+    end
+  end
+  return false
+end
+
+-- Get buffer marks using getmarklist - more reliable
   for _, data in ipairs(vim.fn.getmarklist("%")) do
     local mark = data.mark:sub(2, 3)  -- Remove ' prefix
     local pos = data.pos
     
-    if mark:match("[a-z]") and pos[2] > 0 then
+    if mark:match("[a-z]") and pos[2] > 0 and not is_excluded(mark) then
       show_mark_internal(bufnr, mark, pos[2], pos[3])
     end
   end
@@ -107,7 +117,7 @@ function M.refresh_buffer_marks(bufnr)
     local mark = data.mark:sub(2, 3)  -- Remove ' prefix
     local pos = data.pos
     
-    if mark:match("[A-Z]") and pos[1] == bufnr then
+    if mark:match("[A-Z]") and pos[1] == bufnr and not is_excluded(mark) then
       show_mark_internal(bufnr, mark, pos[2], pos[3])
     end
   end

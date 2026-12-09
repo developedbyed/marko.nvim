@@ -200,6 +200,19 @@ function M.get_all_marks()
 		table.insert(all_marks, mark)
 	end
 
+	-- Drop marks listed in exclude_marks
+	local excluded = {}
+	for _, name in ipairs(config.exclude_marks or {}) do
+		excluded[name] = true
+	end
+	local kept = {}
+	for _, mark in ipairs(all_marks) do
+		if not excluded[mark.mark] then
+			table.insert(kept, mark)
+		end
+	end
+	all_marks = kept
+
 	-- Deduplicate marks at the same location
 	all_marks = M.deduplicate_marks(all_marks)
 
