@@ -70,7 +70,7 @@ function M.create_popup()
   local width = math.max(resolve_size(config.width, vim.o.columns), 80)  -- Minimum width for new layout
 
   -- Account for header, column headers, status bar, and marks
-  local header_lines = 4  -- Empty, mode indicator, stats, separator
+  local header_lines = 3  -- Empty, stats, separator
   local column_header_lines = 2  -- Headers + separator
   local status_lines = 3  -- Separator, status, empty
   local marks_lines = math.max(#marks, 1)  -- At least 1 for "no marks"
@@ -123,7 +123,7 @@ function M.create_popup()
   M.setup_keymaps()
 end
 
--- Generate header with stats and mode indicator
+-- Generate header with stats
 local function generate_header(marks, width)
   local config = require("marko.config").get()
   local buffer_count = 0
@@ -137,16 +137,11 @@ local function generate_header(marks, width)
     end
   end
 
-  -- Mode indicator with centered alignment
-  local mode_text = config.navigation_mode == "direct" and "Direct" or "Popup"
-  local mode_line = string.format("%s%s", string.rep(" ", math.floor((width - #mode_text) / 2)), mode_text)
-
   local stats = string.format("  %d Global %s %d Buffer",
     global_count, config.separator, buffer_count)
 
   return {
     "",  -- Empty line for spacing
-    mode_line,  -- Mode indicator line
     stats,
     string.rep("─", width),  -- Separator spanning the window
   }
@@ -268,15 +263,6 @@ function M.apply_highlighting(marks, marks_start_line)
   -- Highlight title and stats in header
   for i, line in ipairs(all_lines) do
     local line_idx = i - 1
-
-    -- Highlight mode indicator line with border color
-    if line:match("^%s*Popup%s*$") or line:match("^%s*Direct%s*$") then
-      local mode_hl = config.navigation_mode == "direct" and "MarkoDirectModeBorder" or "MarkoPopupModeBorder"
-      vim.api.nvim_buf_set_extmark(popup_buf, ns_id, line_idx, 0, {
-        end_col = #line,
-        hl_group = mode_hl
-      })
-    end
 
     -- Highlight stats line
     if line:match("󰝰") then  -- Stats icon
